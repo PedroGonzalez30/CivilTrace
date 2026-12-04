@@ -4,8 +4,10 @@
  * @descripcion Campo de texto con etiqueta y mensaje de error, usado en los formularios.
  * @autor POR_COMPLETAR
  * @fecha POR_COMPLETAR
- * @version 1.0.0
+ * @version 1.1.0
  * @historial 25/11/2026 - Emilio Manuel Esquivel - Prop textContentType (feature 006)
+ *   03/12/2026 - Emilio Manuel Esquivel - Asterisco en obligatorios; texto de ejemplo gris claro y
+ *   texto escrito oscuro para distinguirlos (feature 009)
  */
 
 // 1. Importaciones
@@ -23,6 +25,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import EtiquetaCampo from '@/componentes/EtiquetaCampo';
 import { IconoOjo, IconoOjoOculto, type IconoProps } from '@/componentes/Iconos';
 import { COLORES } from '@/constantes/colores';
 import { RADIOS, TAMANOS, TIPOGRAFIA } from '@/constantes/tema';
@@ -32,6 +35,8 @@ export type CampoTextoRef = ComponentRef<typeof TextInput>;
 
 interface CampoTextoProps {
   etiqueta: string;
+  // Agrega el asterisco rojo a la etiqueta (feature 009).
+  esObligatorio?: boolean;
   valor?: string;
   textoMarcador?: string;
   secureTextEntry?: boolean;
@@ -56,6 +61,7 @@ interface CampoTextoProps {
 // 4. Componente principal
 export default function CampoTexto({
   etiqueta,
+  esObligatorio,
   valor,
   textoMarcador,
   secureTextEntry,
@@ -82,7 +88,7 @@ export default function CampoTexto({
   const manejarAlternarVisibilidad = () => setEsVisible((anterior) => !anterior);
   return (
     <View style={estilos.contenedor}>
-      <Text style={estilos.etiqueta}>{etiqueta}</Text>
+      <EtiquetaCampo texto={etiqueta} esObligatorio={esObligatorio} />
       <View
         style={[
           estilos.caja,
@@ -104,7 +110,7 @@ export default function CampoTexto({
           secureTextEntry={estaOculto}
           value={valor}
           placeholder={textoMarcador}
-          placeholderTextColor={esCompacto ? COLORES.marcador : COLORES.textoAtenuado}
+          placeholderTextColor={COLORES.marcador}
           editable={editable}
           multiline={esMultilinea}
           textAlignVertical={esMultilinea ? 'top' : undefined}
@@ -139,10 +145,6 @@ const estilos = StyleSheet.create({
   contenedor: {
     gap: 8,
   },
-  etiqueta: {
-    ...TIPOGRAFIA.etiqueta,
-    color: COLORES.texto,
-  },
   caja: {
     height: TAMANOS.entrada,
     justifyContent: 'center',
@@ -166,7 +168,7 @@ const estilos = StyleSheet.create({
   entrada: {
     padding: 0,
     ...TIPOGRAFIA.entrada,
-    color: COLORES.textoAtenuado,
+    color: COLORES.texto,
   },
   error: {
     ...TIPOGRAFIA.leyenda,

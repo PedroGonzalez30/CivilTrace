@@ -4,13 +4,16 @@
  * @descripcion Campo que abre una lista para elegir una opción (se usa para el supervisor).
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 16/11/2026
- * @version 1.0.0
+ * @version 1.1.0
+ * @historial 03/12/2026 - Emilio Manuel Esquivel - Asterisco en obligatorios y marcador gris claro
+ *   (feature 009)
  */
 
 // 1. Importaciones
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import EtiquetaCampo from '@/componentes/EtiquetaCampo';
 import IconoFlecha from '@/componentes/IconoFlecha';
 import { IconoCheck } from '@/componentes/Iconos';
 import { COLORES } from '@/constantes/colores';
@@ -24,6 +27,7 @@ export interface OpcionSelector {
 
 interface SelectorOpcionProps {
   etiqueta: string;
+  esObligatorio?: boolean;
   valor: string;
   textoMarcador: string;
   opciones: OpcionSelector[];
@@ -37,6 +41,7 @@ const TAMANO_ICONO_CHECK = 16;
 // 4. Componente principal
 export default function SelectorOpcion({
   etiqueta,
+  esObligatorio,
   valor,
   textoMarcador,
   opciones,
@@ -57,9 +62,9 @@ export default function SelectorOpcion({
 
   return (
     <View style={estilos.contenedor}>
-      <Text style={estilos.etiqueta}>{etiqueta}</Text>
+      <EtiquetaCampo texto={etiqueta} esObligatorio={esObligatorio} />
       <Pressable style={[estilos.caja, error ? estilos.cajaError : null]} onPress={manejarApertura}>
-        <Text style={estilos.texto} numberOfLines={1}>
+        <Text style={[estilos.texto, !opcionActual && estilos.marcador]} numberOfLines={1}>
           {opcionActual?.etiqueta ?? textoMarcador}
         </Text>
         <IconoFlecha direccion={estaAbierto ? 'arriba' : 'abajo'} />
@@ -105,10 +110,6 @@ const estilos = StyleSheet.create({
   contenedor: {
     gap: 8,
   },
-  etiqueta: {
-    ...TIPOGRAFIA.etiqueta,
-    color: COLORES.texto,
-  },
   caja: {
     height: TAMANOS.entrada,
     flexDirection: 'row',
@@ -127,7 +128,10 @@ const estilos = StyleSheet.create({
   texto: {
     flex: 1,
     ...TIPOGRAFIA.entrada,
-    color: COLORES.textoAtenuado,
+    color: COLORES.texto,
+  },
+  marcador: {
+    color: COLORES.marcador,
   },
   error: {
     ...TIPOGRAFIA.leyenda,

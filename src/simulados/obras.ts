@@ -22,6 +22,8 @@ export const OBRAS_SIMULADAS: Obra[] = [
     fechaFinal: '12/10/2028',
     supervisor: 'María Castro',
     cliente: 'Gobierno del Estado',
+    supervisorId: 's1',
+    correoCliente: 'cliente@ejemplo.com',
   },
   {
     id: 'departamentos',
@@ -33,6 +35,8 @@ export const OBRAS_SIMULADAS: Obra[] = [
     fechaFinal: '25/12/2027',
     supervisor: '—',
     cliente: '—',
+    supervisorId: 's1',
+    correoCliente: 'cliente@ejemplo.com',
   },
 ];
 

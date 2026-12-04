@@ -50,6 +50,8 @@ const OBRA: Obra = {
   fechaFinal: '30/12/2026',
   supervisor: 'María Castro',
   cliente: 'Secretaría de Salud',
+  supervisorId: 's1',
+  correoCliente: 'cliente@ejemplo.com',
 };
 
 const ENTREGA_API = {

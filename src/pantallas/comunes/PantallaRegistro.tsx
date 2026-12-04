@@ -130,6 +130,7 @@ export default function PantallaRegistro({ onRegistroExitoso }: PantallaRegistro
           <TarjetaFormulario estilo={estilos.tarjeta}>
             <CampoTexto
               etiqueta="Nombre"
+              esObligatorio
               textoMarcador={TEXTOS_REGISTRO.marcadorNombre}
               valor={formulario.valores.nombre}
               error={formulario.obtenerError('nombre')}
@@ -141,6 +142,7 @@ export default function PantallaRegistro({ onRegistroExitoso }: PantallaRegistro
             />
             <CampoTexto
               etiqueta="Correo electrónico"
+              esObligatorio
               textoMarcador={TEXTOS_REGISTRO.marcadorCorreo}
               valor={formulario.valores.correo}
               error={formulario.obtenerError('correo')}
@@ -153,6 +155,7 @@ export default function PantallaRegistro({ onRegistroExitoso }: PantallaRegistro
             />
             <CampoTexto
               etiqueta="Contraseña"
+              esObligatorio
               textoMarcador={TEXTOS_REGISTRO.marcadorContrasena}
               valor={formulario.valores.contrasena}
               error={formulario.obtenerError('contrasena')}
@@ -177,6 +180,7 @@ export default function PantallaRegistro({ onRegistroExitoso }: PantallaRegistro
             </View>
             <CampoTexto
               etiqueta="Confirmar contraseña"
+              esObligatorio
               textoMarcador="Escribe otra vez tu contraseña"
               valor={formulario.valores.confirmarContrasena}
               error={formulario.obtenerError('confirmarContrasena')}
@@ -190,6 +194,7 @@ export default function PantallaRegistro({ onRegistroExitoso }: PantallaRegistro
             />
             <SelectorRol
               etiqueta="Rol"
+              esObligatorio
               valor={esRolValido(formulario.valores.rol) ? formulario.valores.rol : null}
               textoMarcador={TEXTOS_REGISTRO.marcadorRol}
               opciones={ROLES_DISPONIBLES}

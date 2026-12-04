@@ -5,11 +5,13 @@
  *   CivilTrace-API/specs/001-asistencia-qr-horario/contracts/asistencia-api.md).
  * @autor Emilio Manuel Esquivel
  * @fecha 23/11/2026
- * @version 1.0.0
+ * @version 1.1.0
  * @requerimientos RF-19 Registrar asistencia propia, RF-27 Registrar asistencia por el
  *   supervisor, RF-56 Mostrar días con descuento, RF-58 Mostrar calendario de asistencia,
  *   RF-60 Registrar retardo o salida anticipada
  * @historial 23/11/2026 - Emilio Manuel Esquivel - Creación (feature 001)
+ *   03/12/2026 - Emilio Manuel Esquivel - Fecha de alta y última evidencia de las obras del
+ *   supervisor (feature 009)
  */
 
 // 2. Tipos e interfaces
@@ -58,6 +60,9 @@ export interface ObraSupervisada {
   direccion: string;
   fechaInicio: string;
   fechaFinal: string;
+  // Feature 009: para ordenar por fecha de alta y avisar "Nueva actividad" (fechas ISO).
+  creadaEn?: string;
+  ultimaEvidenciaEn?: string | null;
 }
 
 export interface HorarioGeneral {

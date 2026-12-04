@@ -159,6 +159,7 @@ export default function FormularioPerfil({
         <View style={estilos.campos}>
           <CampoTexto
             etiqueta={TEXTOS.etiquetaNombre}
+            esObligatorio
             valor={formulario.valores.nombre}
             error={formulario.obtenerError('nombre')}
             autoComplete="name"
@@ -168,6 +169,7 @@ export default function FormularioPerfil({
           />
           <CampoTexto
             etiqueta={TEXTOS.etiquetaCorreo}
+            esObligatorio
             valor={formulario.valores.correo}
             error={formulario.obtenerError('correo')}
             keyboardType="email-address"

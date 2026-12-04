@@ -154,6 +154,7 @@ export default function PantallaInicioSesion({
           <TarjetaFormulario estilo={estilos.tarjeta}>
             <CampoTexto
               etiqueta="Correo electrónico"
+              esObligatorio
               textoMarcador={TEXTOS_INICIO_SESION.marcadorCorreo}
               valor={formulario.valores.correo}
               error={formulario.obtenerError('correo')}
@@ -168,6 +169,7 @@ export default function PantallaInicioSesion({
             />
             <CampoTexto
               etiqueta="Contraseña"
+              esObligatorio
               textoMarcador={TEXTOS_INICIO_SESION.marcadorContrasena}
               valor={formulario.valores.contrasena}
               error={formulario.obtenerError('contrasena')}

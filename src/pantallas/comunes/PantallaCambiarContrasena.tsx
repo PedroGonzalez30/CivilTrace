@@ -90,6 +90,7 @@ export default function PantallaCambiarContrasena({
           <TarjetaFormulario estilo={estilos.tarjeta}>
             <CampoTexto
               etiqueta={TEXTOS.etiquetaActual}
+              esObligatorio
               textoMarcador={TEXTOS.marcadorActual}
               valor={formulario.valores.contrasenaActual}
               error={formulario.obtenerError('contrasenaActual')}
@@ -103,6 +104,7 @@ export default function PantallaCambiarContrasena({
             />
             <CampoTexto
               etiqueta={TEXTOS.etiquetaNueva}
+              esObligatorio
               textoMarcador={TEXTOS.marcadorNueva}
               valor={formulario.valores.contrasenaNueva}
               error={formulario.obtenerError('contrasenaNueva')}
@@ -128,6 +130,7 @@ export default function PantallaCambiarContrasena({
             </View>
             <CampoTexto
               etiqueta={TEXTOS.etiquetaConfirmacion}
+              esObligatorio
               textoMarcador={TEXTOS.marcadorConfirmacion}
               valor={formulario.valores.confirmacion}
               error={formulario.obtenerError('confirmacion')}
