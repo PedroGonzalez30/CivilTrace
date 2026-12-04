@@ -36,6 +36,7 @@ export type ParametrosPestanasPrincipales = {
 export type ParametrosPilaRaiz = {
   InicioSesion: undefined;
   Registro: undefined;
+  RecuperarContrasena: undefined;
   Principal: NavigatorScreenParams<ParametrosPestanasPrincipales> | undefined;
 };
 

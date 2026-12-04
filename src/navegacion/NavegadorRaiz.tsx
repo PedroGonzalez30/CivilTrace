@@ -5,9 +5,10 @@
  * una sesión activa.
  * @autor  Pedro Iván González Valdez
  * @fecha 15/11/2026
- * @version 1.1.0
+ * @version 1.2.0
  * @historial 23/11/2026 - Emilio Manuel Esquivel - Pestañas por rol para supervisor y trabajador (feature 001)
  *   24/11/2026 - Emilio Manuel Esquivel - Logotipo de la empresa para el encabezado (D-25, feature 002)
+ *   04/12/2026 - Emilio Manuel Esquivel - Recuperar contraseña desde el inicio de sesión (D-42, feature 010)
  */
 
 // 1. Importaciones
@@ -20,6 +21,7 @@ import PestanasPrincipales from '@/navegacion/PestanasPrincipales';
 import PestanasSupervisor from '@/navegacion/PestanasSupervisor';
 import PestanasTrabajador from '@/navegacion/PestanasTrabajador';
 import PantallaInicioSesion from '@/pantallas/comunes/PantallaInicioSesion';
+import PantallaRecuperarContrasena from '@/pantallas/comunes/PantallaRecuperarContrasena';
 import PantallaRegistro from '@/pantallas/comunes/PantallaRegistro';
 import { RolUsuario, type SesionAutenticacion } from '@/tipos/autenticacion';
 import type { ParametrosPilaRaiz } from '@/tipos/navegacion';
@@ -74,7 +76,13 @@ export default function NavegadorRaiz({
                 <PantallaInicioSesion
                   onInicioExitoso={onIniciarSesion}
                   onIrARegistro={() => navigation.navigate('Registro')}
+                  onOlvideContrasena={() => navigation.navigate('RecuperarContrasena')}
                 />
+              )}
+            </Pila.Screen>
+            <Pila.Screen name="RecuperarContrasena">
+              {({ navigation }) => (
+                <PantallaRecuperarContrasena onRegresar={() => navigation.goBack()} />
               )}
             </Pila.Screen>
             <Pila.Screen name="Registro">
