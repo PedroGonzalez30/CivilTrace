@@ -4,8 +4,9 @@
  * @descripcion Componente raíz: carga las fuentes, restaura la sesión y muestra la navegación.
  * @autor POR_COMPLETAR
  * @fecha POR_COMPLETAR
- * @version 1.1.0
+ * @version 1.2.0
  * @historial 23/11/2026 - Emilio Manuel Esquivel - Configura la base local de asistencia (feature 001)
+ *   03/12/2026 - Emilio Manuel Esquivel - Notificaciones locales de avisos (feature 009)
  */
 
 // 1. Importaciones
@@ -21,6 +22,7 @@ import { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorApi } from '@/conexion/clienteApi';
+import { useNotificacionesLocales } from '@/hooks/useNotificacionesLocales';
 import NavegadorRaiz from '@/navegacion/NavegadorRaiz';
 import { configurarBaseLocal } from '@/servicios/local/baseLocal';
 import { cerrarSesionRemota, refrescarSesion } from '@/servicios/servicioAutenticacion';
@@ -69,6 +71,7 @@ export default function App() {
   });
   const [sesion, setSesion] = useState<SesionAutenticacion | null>(null);
   const [estaRestaurando, setEstaRestaurando] = useState(true);
+  useNotificacionesLocales(sesion);
 
   useEffect(() => {
     restaurarYRenovarSesion()

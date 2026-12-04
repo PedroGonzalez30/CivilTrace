@@ -4,9 +4,10 @@
  * @descripcion Parámetros de cada pila y barra de navegación de la aplicación.
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 20/11/2026
- * @version 1.4.0
+ * @version 1.5.0
  * @historial 23/11/2026 - Emilio Manuel Esquivel - Pestañas y pilas de supervisor y trabajador (feature 001)
  *   24/11/2026 - Emilio Manuel Esquivel - Pilas de trabajo del supervisor y del trabajador (feature 003)
+ *   03/12/2026 - Emilio Manuel Esquivel - Editar obra y editar actividad (feature 009)
  */
 
 import type { NavigatorScreenParams } from '@react-navigation/native';
@@ -17,8 +18,11 @@ export type ParametrosPilaInicio = {
   ObraDetalle: { idObra: string };
   ActividadesObra: { idObra: string };
   DetalleActividad: { idObra: string; idActividad: string };
+  EditarActividad: { idObra: string; idActividad: string };
   ReportesObra: { idObra: string };
   NuevaObra: undefined;
+  // Feature 009.
+  EditarObra: { idObra: string };
   CodigosAcceso: undefined;
   DatosEmpresa: undefined;
 };
@@ -56,6 +60,7 @@ export type ParametrosPilaTrabajoSupervisor = {
   ActividadesObra: { idObra: string; obraNombre: string };
   AgregarActividad: { idObra: string; obraNombre: string };
   DetalleActividad: { idObra: string; idActividad: string };
+  EditarActividad: { idObra: string; idActividad: string };
   RevisarAvance: { idObra: string; idActividad: string; idAvance: string };
   SubirEvidencia: { idObra: string; idActividad: string; nombreActividad: string };
 };

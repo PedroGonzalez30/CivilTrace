@@ -5,7 +5,8 @@
  *              reportes y nueva obra.
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 20/11/2026
- * @version 1.3.0
+ * @version 1.4.0
+ * @historial 03/12/2026 - Emilio Manuel Esquivel - Editar obra y editar actividad (feature 009)
  */
 
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -25,7 +26,8 @@ import PantallaDetalleObra from '@/pantallas/dueno/PantallaDetalleObra';
 import { reenviarEnlacePortal } from '@/servicios/servicioEntregas';
 import PantallaPrincipalDueno from '@/pantallas/dueno/PantallaPrincipalDueno';
 import PantallaReportesObra from '@/pantallas/dueno/PantallaReportesObra';
-import { crearObra } from '@/servicios/servicioObras';
+import PantallaAgregarActividad from '@/pantallas/supervisor/PantallaAgregarActividad';
+import { crearObra, editarObra } from '@/servicios/servicioObras';
 import type { SesionAutenticacion } from '@/tipos/autenticacion';
 import type { ParametrosPilaInicio } from '@/tipos/navegacion';
 
@@ -90,6 +92,7 @@ export default function PilaInicio({ sesion, onNombreEmpresaCambiado }: PilaInic
               onAbrirActividades={(idObra) => navigation.navigate('ActividadesObra', { idObra })}
               onAbrirReportes={(idObra) => navigation.navigate('ReportesObra', { idObra })}
               onReenviarEnlace={() => reenviarEnlacePortal(sesion.token, obra.id)}
+              onEditar={() => navigation.navigate('EditarObra', { idObra: obra.id })}
             />
           ) : null;
         }}
@@ -128,6 +131,19 @@ export default function PilaInicio({ sesion, onNombreEmpresaCambiado }: PilaInic
             idObra={route.params.idObra}
             idActividad={route.params.idActividad}
             onRegresar={navigation.goBack}
+            onEditar={() => navigation.navigate('EditarActividad', route.params)}
+          />
+        )}
+      </Pila.Screen>
+      <Pila.Screen name="EditarActividad">
+        {({ navigation, route }) => (
+          <PantallaAgregarActividad
+            tokenAcceso={sesion.token}
+            idObra={route.params.idObra}
+            idActividad={route.params.idActividad}
+            obraNombre=""
+            onRegresar={navigation.goBack}
+            onAgregada={navigation.goBack}
           />
         )}
       </Pila.Screen>
@@ -143,6 +159,24 @@ export default function PilaInicio({ sesion, onNombreEmpresaCambiado }: PilaInic
             onIrAlPanelPrincipal={() => navigation.popToTop()}
           />
         )}
+      </Pila.Screen>
+      <Pila.Screen name="EditarObra">
+        {({ navigation, route }) => {
+          const obra = obras.find((elemento) => elemento.id === route.params.idObra);
+          return obra ? (
+            <PantallaAgregarObra
+              tokenAcceso={sesion.token}
+              obraEditada={obra}
+              onAgregar={async (datos) => {
+                const { enlacePortal } = await editarObra(sesion.token, obra.id, datos);
+                consultaObras.recargar();
+                return enlacePortal;
+              }}
+              onEditada={navigation.goBack}
+              onIrAlPanelPrincipal={() => navigation.popToTop()}
+            />
+          ) : null;
+        }}
       </Pila.Screen>
       <Pila.Screen name="CodigosAcceso">
         {() => (

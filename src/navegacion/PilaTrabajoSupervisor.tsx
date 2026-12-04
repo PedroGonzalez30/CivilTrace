@@ -6,9 +6,10 @@
  *   Reusa las pantallas del dueño para detalle de obra, actividades y reportes.
  * @autor Emilio Manuel Esquivel
  * @fecha 24/11/2026
- * @version 1.0.0
+ * @version 1.1.0
  * @requerimientos CP09–CP15 (obras, actividades, evidencias, revisión y reporte), D-10, D-23
  * @historial 24/11/2026 - Emilio Manuel Esquivel - Creación (feature 003)
+ *   03/12/2026 - Emilio Manuel Esquivel - Editar actividad (feature 009, RF-07)
  */
 
 // 1. Importaciones
@@ -51,6 +52,7 @@ export default function PilaTrabajoSupervisor({ sesion }: PilaTrabajoSupervisorP
           <PantallaEscogerObra
             sesion={sesion}
             subtitulo={SUBTITULO_INICIO}
+            conAvisos
             onElegirObra={(obra) => navigation.navigate('ObraDetalle', { idObra: obra.id })}
             pie={<SeccionCodigoTrabajadores tokenAcceso={sesion.token} />}
           />
@@ -121,6 +123,19 @@ export default function PilaTrabajoSupervisor({ sesion }: PilaTrabajoSupervisorP
             onRevisarAvance={(idAvance) =>
               navigation.navigate('RevisarAvance', { ...route.params, idAvance })
             }
+            onEditar={() => navigation.navigate('EditarActividad', route.params)}
+          />
+        )}
+      </Pila.Screen>
+      <Pila.Screen name="EditarActividad">
+        {({ navigation, route }) => (
+          <PantallaAgregarActividad
+            tokenAcceso={sesion.token}
+            idObra={route.params.idObra}
+            idActividad={route.params.idActividad}
+            obraNombre=""
+            onRegresar={navigation.goBack}
+            onAgregada={navigation.goBack}
           />
         )}
       </Pila.Screen>

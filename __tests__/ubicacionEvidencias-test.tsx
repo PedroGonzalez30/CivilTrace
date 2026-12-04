@@ -255,6 +255,8 @@ describe('Ubicación de la evidencia en la app (feature 007)', () => {
         fechaFinal: '30/11/2026',
         supervisor: 'María',
         cliente: 'Juan',
+        supervisorId: 's1',
+        correoCliente: 'cliente@ejemplo.com',
       },
       fechaInicioFiltro: '01/11/2026',
       fechaFinFiltro: '30/11/2026',

@@ -175,6 +175,7 @@ export default function FormularioDatosEmpresa({
         />
         <CampoTexto
           etiqueta={TEXTOS.etiquetaNombre}
+          esObligatorio
           valor={formulario.valores.nombre}
           error={formulario.obtenerError('nombre')}
           editable={estaEditando}

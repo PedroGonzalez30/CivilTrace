@@ -6,9 +6,11 @@
  *              logotipo de la empresa, si tiene (D-25).
  * @autor POR_COMPLETAR
  * @fecha POR_COMPLETAR
- * @version 1.3.0
+ * @version 1.4.0
  * @historial 24/11/2026 - Emilio Manuel Esquivel - Logotipo de la empresa a la derecha (D-25,
  *   feature 002)
+ *   03/12/2026 - Emilio Manuel Esquivel - Comparte su altura real para los fondos difuminados
+ *   (feature 009)
  */
 
 // 1. Importaciones
@@ -18,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconoMenu } from '@/componentes/Iconos';
 import { COLORES } from '@/constantes/colores';
 import { RADIOS, SOMBRAS, TAMANOS, TIPOGRAFIA } from '@/constantes/tema';
+import { registrarAlturaEncabezado } from '@/hooks/useAlturaEncabezado';
 import { useLogoEmpresa } from '@/hooks/useLogoEmpresa';
 import { useMenuDueno } from '@/hooks/useMenuDueno';
 
@@ -33,6 +36,7 @@ export default function EncabezadoApp() {
   // La altura real incluye el área segura; el menú la necesita para colocarse debajo.
   const manejarDiseno = (evento: LayoutChangeEvent) => {
     menuDueno?.cambiarAltura(evento.nativeEvent.layout.height);
+    registrarAlturaEncabezado(evento.nativeEvent.layout.height);
   };
 
   return (

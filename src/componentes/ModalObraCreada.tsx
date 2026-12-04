@@ -5,15 +5,17 @@
  *              muestra el resumen de sus datos.
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 16/11/2026
- * @version 1.0.0
+ * @version 1.1.0
+ * @historial 03/12/2026 - Emilio Manuel Esquivel - El fondo empieza justo debajo del encabezado
+ *   real (feature 009)
  */
 
 // 1. Importaciones
 import { BlurView } from 'expo-blur';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BotonPrincipal from '@/componentes/BotonPrincipal';
+import { useAlturaEncabezado } from '@/hooks/useAlturaEncabezado';
 import { COLORES } from '@/constantes/colores';
 import { RADIOS, SOMBRAS, TAMANOS, TIPOGRAFIA } from '@/constantes/tema';
 import { TEXTOS_OBRA_CREADA } from '@/constantes/textos';
@@ -42,7 +44,8 @@ export default function ModalObraCreada({
   onCerrar,
   onIrAlPanelPrincipal,
 }: ModalObraCreadaProps) {
-  const margenesSeguros = useSafeAreaInsets();
+  // Justo debajo del encabezado real, sin franja sin difuminar (feature 009).
+  const alturaEncabezado = useAlturaEncabezado();
 
   const filasResumen: FilaResumen[] = [
     { etiqueta: TEXTOS_OBRA_CREADA.etiquetaNombre, valor: datos.nombre },
@@ -54,7 +57,7 @@ export default function ModalObraCreada({
   ];
 
   return (
-    <View style={[estilos.superposicion, { top: TAMANOS.encabezadoApp + margenesSeguros.top }]}>
+    <View style={[estilos.superposicion, { top: alturaEncabezado }]}>
       <BlurView intensity={TAMANOS.desenfoque} tint="light" style={StyleSheet.absoluteFill} />
       <View style={estilos.tarjeta}>
         <Pressable style={estilos.cerrar} onPress={onCerrar} hitSlop={12}>

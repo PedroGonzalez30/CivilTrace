@@ -4,7 +4,9 @@
  * @descripcion Lista desplegable para elegir una opción (se usa para elegir el rol al registrarse).
  * @autor POR_COMPLETAR
  * @fecha POR_COMPLETAR
- * @version 1.0.0
+ * @version 1.1.0
+ * @historial 03/12/2026 - Emilio Manuel Esquivel - Asterisco en obligatorios y marcador gris claro
+ *   (feature 009)
  */
 
 // 1. Importaciones
@@ -12,12 +14,14 @@ import { type ComponentRef, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import IconoFlecha from '@/componentes/IconoFlecha';
+import EtiquetaCampo from '@/componentes/EtiquetaCampo';
 import { COLORES } from '@/constantes/colores';
 import { RADIOS, SOMBRAS, TAMANOS, TIPOGRAFIA } from '@/constantes/tema';
 
 // 2. Tipos e interfaces
 interface SelectorRolProps<T extends string> {
   etiqueta: string;
+  esObligatorio?: boolean;
   valor: T | null;
   textoMarcador: string;
   opciones: readonly T[];
@@ -35,6 +39,7 @@ interface Ancla {
 // 4. Componente principal
 export default function SelectorRol<T extends string>({
   etiqueta,
+  esObligatorio,
   valor,
   textoMarcador,
   opciones,
@@ -59,10 +64,12 @@ export default function SelectorRol<T extends string>({
 
   return (
     <View style={estilos.contenedor}>
-      <Text style={estilos.etiqueta}>{etiqueta}</Text>
+      <EtiquetaCampo texto={etiqueta} esObligatorio={esObligatorio} />
       <View ref={referenciaDisparador} collapsable={false}>
         <Pressable style={estilos.disparador} onPress={manejarApertura}>
-          <Text style={estilos.textoDisparador}>{valor ?? textoMarcador}</Text>
+          <Text style={[estilos.textoDisparador, !valor && estilos.marcador]}>
+            {valor ?? textoMarcador}
+          </Text>
           <IconoFlecha direccion={ancla ? 'arriba' : 'abajo'} />
         </Pressable>
       </View>
@@ -109,10 +116,6 @@ const estilos = StyleSheet.create({
   contenedor: {
     gap: 8,
   },
-  etiqueta: {
-    ...TIPOGRAFIA.etiqueta,
-    color: COLORES.texto,
-  },
   disparador: {
     height: TAMANOS.entrada,
     flexDirection: 'row',
@@ -126,7 +129,10 @@ const estilos = StyleSheet.create({
   textoDisparador: {
     flex: 1,
     ...TIPOGRAFIA.entrada,
-    color: COLORES.textoAtenuado,
+    color: COLORES.texto,
+  },
+  marcador: {
+    color: COLORES.marcador,
   },
   error: {
     ...TIPOGRAFIA.leyenda,

@@ -135,6 +135,8 @@ describe('Agregar trabajadores a una obra ya creada (RF-68)', () => {
             fechaFinal: '30/12/2026',
             supervisor: 'María',
             cliente: 'Salud',
+            supervisorId: 's1',
+            correoCliente: 'cliente@ejemplo.com',
           }}
           tokenAcceso="tkn"
           onRegresar={jest.fn()}
