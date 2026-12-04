@@ -5,15 +5,17 @@
  *              (por ejemplo, el cambio de contraseña).
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 19/11/2026
- * @version 1.0.0
+ * @version 1.1.0
+ * @historial 03/12/2026 - Emilio Manuel Esquivel - El fondo empieza justo debajo del encabezado
+ *   real (feature 009)
  */
 
 // 1. Importaciones
 import { BlurView } from 'expo-blur';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BotonPrincipal from '@/componentes/BotonPrincipal';
+import { useAlturaEncabezado } from '@/hooks/useAlturaEncabezado';
 import { COLORES } from '@/constantes/colores';
 import { RADIOS, SOMBRAS, TAMANOS, TIPOGRAFIA } from '@/constantes/tema';
 
@@ -34,13 +36,11 @@ export default function ModalExito({
   onCerrar,
   onAceptar,
 }: ModalExitoProps) {
-  const margenesSeguros = useSafeAreaInsets();
+  // Justo debajo del encabezado real, sin franja sin difuminar (feature 009).
+  const alturaEncabezado = useAlturaEncabezado();
 
   return (
-    <View
-      accessibilityViewIsModal
-      style={[estilos.superposicion, { top: TAMANOS.encabezadoApp + margenesSeguros.top }]}
-    >
+    <View accessibilityViewIsModal style={[estilos.superposicion, { top: alturaEncabezado }]}>
       <BlurView intensity={TAMANOS.desenfoque} tint="light" style={StyleSheet.absoluteFill} />
       <View style={estilos.tarjeta}>
         <Pressable

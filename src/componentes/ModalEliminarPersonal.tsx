@@ -4,7 +4,9 @@
  * @descripcion Ventana con fondo desenfocado que pide confirmar la eliminación de una persona.
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 19/11/2026
- * @version 1.0.0
+ * @version 1.1.0
+ * @historial 03/12/2026 - Emilio Manuel Esquivel - El difuminado cubre también la barra de
+ *   navegación de Android (feature 009)
  */
 
 // 1. Importaciones
@@ -44,6 +46,8 @@ export default function ModalEliminarPersonal({
       transparent
       visible={esVisible}
       statusBarTranslucent
+      // Con Android de borde a borde, sin esto el difuminado no llega hasta abajo (feature 009).
+      navigationBarTranslucent
       animationType="none"
       onRequestClose={onCancelar}
     >

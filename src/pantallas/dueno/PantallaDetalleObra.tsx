@@ -4,12 +4,13 @@
  * @descripcion Pantalla con el detalle de una obra y los accesos a sus actividades y reportes.
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 20/11/2026
- * @version 1.3.0
+ * @version 1.4.0
  * @requerimientos RF-47 Consultar detalle de obra, RF-65 Enviar enlace del portal al cliente
  * @historial 24/11/2026 - Emilio Manuel Esquivel - "Reenviar enlace al cliente" para el dueño
  *   (feature 004)
  *   25/11/2026 - Emilio Manuel Esquivel - Textos cortos en los botones y "Trabajadores de la obra"
  *   (feature 006, RF-68)
+ *   03/12/2026 - Emilio Manuel Esquivel - Botón "Editar obra" para el dueño (feature 009)
  */
 
 import { useState } from 'react';
@@ -35,6 +36,8 @@ interface PantallaDetalleObraProps {
   onAbrirReportes: (idObra: string) => void;
   // Solo la pila del dueño lo manda: el supervisor no reenvía el enlace del portal.
   onReenviarEnlace?: () => Promise<void>;
+  // Feature 009: solo la pila del dueño lo manda.
+  onEditar?: () => void;
   // Feature 006 (RF-68): con el token, el dueño o el supervisor pueden agregar trabajadores.
   tokenAcceso?: string;
 }
@@ -45,6 +48,7 @@ export default function PantallaDetalleObra({
   onAbrirActividades,
   onAbrirReportes,
   onReenviarEnlace,
+  onEditar,
   tokenAcceso,
 }: PantallaDetalleObraProps) {
   const [estaReenviando, setEstaReenviando] = useState(false);
@@ -121,6 +125,14 @@ export default function PantallaDetalleObra({
               onPresionar={() => onAbrirReportes(obra.id)}
             />
           </View>
+          {onEditar ? (
+            <BotonPrincipal
+              estilo={estilos.botonEnlace}
+              variante="contorno"
+              etiqueta="Editar obra"
+              onPresionar={onEditar}
+            />
+          ) : null}
           {tokenAcceso ? (
             <BotonPrincipal
               estilo={estilos.botonEnlace}

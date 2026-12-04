@@ -4,12 +4,14 @@
  * @descripcion Muestra los datos de una actividad activa o terminada y su historial de avances.
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 20/11/2026
- * @version 1.2.0
+ * @version 1.3.0
  * @historial 24/11/2026 - Emilio Manuel Esquivel - Estado y motivo de rechazo por evidencia, botón
  *   "Revisar" en las pendientes y "+" para subir evidencia (supervisor), recarga al volver a la
  *   pantalla (feature 003, D-10)
  *   24/11/2026 - Emilio Manuel Esquivel - Aviso y sin "Revisar" si la actividad ya la aceptó el
  *   cliente (feature 004, RF-17 Bloquear entrega aceptada, D-31)
+ *   03/12/2026 - Emilio Manuel Esquivel - Botón "Editar" para el dueño y el supervisor (feature
+ *   009, RF-07)
  */
 
 // 1. Importaciones
@@ -42,6 +44,8 @@ interface PantallaDetalleActividadProps {
   // Supervisor (feature 003): subir su evidencia y revisar las pendientes.
   onSubirEvidencia?: (nombreActividad: string) => void;
   onRevisarAvance?: (idAvance: string) => void;
+  // Feature 009 (RF-07): dueño y supervisor; no aparece si el cliente ya la aceptó.
+  onEditar?: () => void;
 }
 
 // 3. Constantes del módulo
@@ -77,6 +81,7 @@ export default function PantallaDetalleActividad({
   onRegresar,
   onSubirEvidencia,
   onRevisarAvance,
+  onEditar,
 }: PantallaDetalleActividadProps) {
   const [detalle, setDetalle] = useState<ActividadDetalle | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -140,6 +145,16 @@ export default function PantallaDetalleActividad({
           {detalle ? <Text style={estilos.subtitulo}>{subtitulo}</Text> : null}
           {detalle?.bloqueada ? (
             <Text style={estilos.avisoBloqueada}>{AVISO_BLOQUEADA}</Text>
+          ) : null}
+          {onEditar && detalle && !detalle.bloqueada ? (
+            <Pressable
+              style={estilos.botonEditar}
+              onPress={onEditar}
+              accessibilityRole="button"
+              hitSlop={8}
+            >
+              <Text style={estilos.textoEditar}>Editar actividad</Text>
+            </Pressable>
           ) : null}
         </View>
 
@@ -402,6 +417,19 @@ const estilos = StyleSheet.create({
     ...TIPOGRAFIA.leyenda,
     color: COLORES.exitoTexto,
     textAlign: 'center',
+  },
+  botonEditar: {
+    marginTop: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: RADIOS.pildora,
+    borderWidth: 1,
+    borderColor: COLORES.borde,
+    backgroundColor: COLORES.superficie,
+  },
+  textoEditar: {
+    ...TIPOGRAFIA.etiqueta,
+    color: COLORES.texto,
   },
   botonRevisar: {
     alignSelf: 'flex-start',

@@ -5,13 +5,14 @@
  *              evidencias fotográficas.
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 20/11/2026
- * @version 2.1.0
+ * @version 2.2.0
  * @historial 24/11/2026 - Emilio Manuel Esquivel - Crear actividad, subir evidencia, revisar
  *   avance y mis actividades; campos nuevos de la API (feature 003)
  * @historial 25/11/2026 - Emilio Manuel Esquivel - La foto se sube como File de expo-file-system
  *   (D-33): fetch(uri) en Android subía el texto "File not found"
  * @historial 25/11/2026 - Emilio Manuel Esquivel - Ubicación de cada evidencia: se manda al subir
  *   y se lee en cada avance (feature 007, RF-08)
+ * @historial 03/12/2026 - Emilio Manuel Esquivel - Editar actividad (feature 009, RF-07)
  */
 
 // 1. Importaciones
@@ -237,9 +238,33 @@ export async function crearActividad(
   idObra: string,
   datos: DatosNuevaActividad,
 ): Promise<ActividadDetalle> {
+  return guardarActividad(tokenAcceso, rutaActividades(idObra), 'POST', datos);
+}
+
+/**
+ * Edita nombre, descripción, fechas y responsable de una actividad (feature 009, RF-07). Solo el
+ * supervisor de la obra o el dueño; la API rechaza las que el cliente ya aceptó (D-31).
+ *
+ * @throws ErrorApi con el mensaje de la API.
+ */
+export async function editarActividad(
+  tokenAcceso: string,
+  idObra: string,
+  idActividad: string,
+  datos: DatosNuevaActividad,
+): Promise<ActividadDetalle> {
+  return guardarActividad(tokenAcceso, rutaActividad(idObra, idActividad), 'PATCH', datos);
+}
+
+async function guardarActividad(
+  tokenAcceso: string,
+  ruta: string,
+  metodo: 'POST' | 'PATCH',
+  datos: DatosNuevaActividad,
+): Promise<ActividadDetalle> {
   const fechaInicio = convertirFechaLocalAIso(datos.fechaInicio);
-  const respuesta = await llamarApi(rutaActividades(idObra), {
-    metodo: 'POST',
+  const respuesta = await llamarApi(ruta, {
+    metodo,
     tokenAcceso,
     cuerpo: {
       nombre: datos.nombre.trim(),

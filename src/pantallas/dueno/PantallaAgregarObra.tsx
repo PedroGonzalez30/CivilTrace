@@ -5,9 +5,11 @@
  *              trabajadores; al terminar muestra el modal de confirmación.
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 16/11/2026
- * @version 1.3.0
+ * @version 1.4.0
  * @historial 24/11/2026 - Emilio Manuel Esquivel - Aviso si no salió el enlace del portal
  *   (feature 004, RF-65 Enviar enlace del portal al cliente)
+ *   03/12/2026 - Emilio Manuel Esquivel - Modo edición con los datos de una obra existente y
+ *   asterisco en los campos obligatorios (feature 009)
  */
 
 // 1. Importaciones
@@ -40,7 +42,7 @@ import { TIPOGRAFIA } from '@/constantes/tema';
 import { TEXTOS_AGREGAR_OBRA } from '@/constantes/textos';
 import { usePersonalEmpresa } from '@/hooks/usePersonalEmpresa';
 import type { ResultadoEnlacePortal } from '@/tipos/entrega';
-import type { DatosNuevaObra } from '@/tipos/obra';
+import type { DatosNuevaObra, Obra } from '@/tipos/obra';
 import { aplicarMascaraFecha } from '@/utilidades/formatearFecha';
 import { type ErroresObra, validarObra } from '@/utilidades/validacionObra';
 
@@ -50,6 +52,9 @@ interface PantallaAgregarObraProps {
   // Devuelve si salió el correo con el enlace del portal del cliente (RF-65, feature 004).
   onAgregar: (datos: DatosNuevaObra) => Promise<ResultadoEnlacePortal | null | void>;
   onIrAlPanelPrincipal: () => void;
+  // Feature 009: con una obra, el formulario la edita (sin trabajadores ni modal de obra creada).
+  obraEditada?: Obra;
+  onEditada?: () => void;
 }
 
 type CampoTextoObra =
@@ -117,15 +122,43 @@ const CAMPOS: ConfiguracionCampo[] = [
   },
 ];
 
+const SIN_DATO = '—';
+
+function valoresDeObra(obra: Obra): DatosNuevaObra {
+  const texto = (valor: string) => (valor === SIN_DATO ? '' : valor);
+  return {
+    nombre: obra.nombre,
+    descripcion: texto(obra.descripcion),
+    cliente: texto(obra.cliente),
+    correoCliente: obra.correoCliente,
+    direccion: obra.direccion,
+    fechaInicio: obra.fechaInicio,
+    fechaFin: obra.fechaFinal,
+    supervisorId: obra.supervisorId,
+    trabajadoresIds: [],
+  };
+}
+
+const MENSAJES_ENLACE_EDICION: Partial<Record<ResultadoEnlacePortal, string>> = {
+  ENVIADO: 'Se envió el enlace del portal al nuevo correo del cliente.',
+  FALLIDO:
+    'No se pudo enviar el enlace al nuevo correo del cliente. Puedes reenviarlo desde el detalle de la obra.',
+};
+
 // 4. Componente principal
 export default function PantallaAgregarObra({
   tokenAcceso,
   onAgregar,
   onIrAlPanelPrincipal,
+  obraEditada,
+  onEditada,
 }: PantallaAgregarObraProps) {
+  const esEdicion = obraEditada !== undefined;
   const margenesSeguros = useSafeAreaInsets();
   const consultaPersonal = usePersonalEmpresa(tokenAcceso);
-  const [valores, setValores] = useState<DatosNuevaObra>(VALORES_INICIALES);
+  const [valores, setValores] = useState<DatosNuevaObra>(() =>
+    obraEditada ? valoresDeObra(obraEditada) : VALORES_INICIALES,
+  );
   const [errores, setErrores] = useState<ErroresObra>({});
   const [estaEnviando, setEstaEnviando] = useState(false);
   const [esModalVisible, setEsModalVisible] = useState(false);
@@ -174,6 +207,12 @@ export default function PantallaAgregarObra({
     setMensajeError(null);
     try {
       const enlacePortal = await onAgregar(valores);
+      if (esEdicion) {
+        const aviso = enlacePortal ? MENSAJES_ENLACE_EDICION[enlacePortal] : undefined;
+        Alert.alert('Obra actualizada', aviso ?? 'Los cambios de la obra se guardaron.');
+        onEditada?.();
+        return;
+      }
       setEsModalVisible(true);
       if (enlacePortal === 'FALLIDO') {
         Alert.alert(
@@ -183,7 +222,10 @@ export default function PantallaAgregarObra({
       }
     } catch (error) {
       // Los mensajes de ErrorApi ya vienen en español; cualquier otro error es genérico.
-      setMensajeError(error instanceof ErrorApi ? error.message : TEXTOS_AGREGAR_OBRA.errorEnvio);
+      const generico = esEdicion
+        ? TEXTOS_AGREGAR_OBRA.errorEdicion
+        : TEXTOS_AGREGAR_OBRA.errorEnvio;
+      setMensajeError(error instanceof ErrorApi ? error.message : generico);
     } finally {
       setEstaEnviando(false);
     }
@@ -206,14 +248,19 @@ export default function PantallaAgregarObra({
           showsVerticalScrollIndicator={false}
         >
           <View style={estilos.encabezado}>
-            <Text style={estilos.titulo}>{TEXTOS_AGREGAR_OBRA.titulo}</Text>
-            <Text style={estilos.subtitulo}>{TEXTOS_AGREGAR_OBRA.subtitulo}</Text>
+            <Text style={estilos.titulo}>
+              {esEdicion ? TEXTOS_AGREGAR_OBRA.tituloEdicion : TEXTOS_AGREGAR_OBRA.titulo}
+            </Text>
+            <Text style={estilos.subtitulo}>
+              {esEdicion ? TEXTOS_AGREGAR_OBRA.subtituloEdicion : TEXTOS_AGREGAR_OBRA.subtitulo}
+            </Text>
           </View>
           <TarjetaFormulario estilo={estilos.tarjeta}>
             {CAMPOS.map((campo) => (
               <CampoTexto
                 key={campo.clave}
                 etiqueta={campo.etiqueta}
+                esObligatorio
                 textoMarcador={campo.textoMarcador}
                 valor={valores[campo.clave]}
                 error={errores[campo.clave]}
@@ -226,6 +273,7 @@ export default function PantallaAgregarObra({
             ))}
             <SelectorOpcion
               etiqueta="Supervisor"
+              esObligatorio
               valor={valores.supervisorId}
               textoMarcador="Selecciona un supervisor"
               opciones={opcionesSupervisor}
@@ -235,11 +283,14 @@ export default function PantallaAgregarObra({
             {faltanSupervisores ? (
               <Text style={estilos.ayuda}>{TEXTOS_AGREGAR_OBRA.sinSupervisores}</Text>
             ) : null}
-            <CampoTrabajadores
-              trabajadores={trabajadores}
-              seleccionados={valores.trabajadoresIds}
-              onCambiar={manejarCambioTrabajadores}
-            />
+            {/* Al editar, los trabajadores se agregan desde "Trabajadores de la obra" (RF-68). */}
+            {esEdicion ? null : (
+              <CampoTrabajadores
+                trabajadores={trabajadores}
+                seleccionados={valores.trabajadoresIds}
+                onCambiar={manejarCambioTrabajadores}
+              />
+            )}
             {consultaPersonal.error ? (
               <Pressable onPress={consultaPersonal.reintentar}>
                 <Text style={estilos.error}>{consultaPersonal.error} Toca para reintentar.</Text>
@@ -247,7 +298,7 @@ export default function PantallaAgregarObra({
             ) : null}
             {mensajeError ? <Text style={estilos.error}>{mensajeError}</Text> : null}
             <BotonPrincipal
-              etiqueta={TEXTOS_AGREGAR_OBRA.etiquetaBoton}
+              etiqueta={esEdicion ? 'Guardar cambios' : TEXTOS_AGREGAR_OBRA.etiquetaBoton}
               estaCargando={estaEnviando}
               onPresionar={manejarAgregar}
               estilo={estilos.boton}

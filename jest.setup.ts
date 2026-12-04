@@ -6,9 +6,10 @@
  *   huella SHA-256 sea la misma que calcula la API.
  * @autor Emilio Manuel Esquivel
  * @fecha 23/11/2026
- * @version 1.0.0
+ * @version 1.1.0
  * @requerimientos Constitución III (pruebas primero), RNF-07 Captura sin conexión
  * @historial 23/11/2026 - Emilio Manuel Esquivel - Creación (módulo 00 de la app)
+ *   03/12/2026 - Emilio Manuel Esquivel - Doble de expo-notifications (feature 009)
  */
 
 // 4. Dobles
@@ -95,4 +96,14 @@ jest.mock('expo-sqlite', () => ({
 // D-33: las subidas binarias usan expo/fetch; en las pruebas se redirige al fetch global simulado.
 jest.mock('expo/fetch', () => ({
   fetch: (...argumentos: Parameters<typeof fetch>) => globalThis.fetch(...argumentos),
+}));
+
+// Feature 009: notificaciones locales; las pruebas solo revisan qué se pidió mostrar.
+jest.mock('expo-notifications', () => ({
+  AndroidImportance: { HIGH: 4 },
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  getPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
+  scheduleNotificationAsync: jest.fn(async () => 'id-notificacion'),
 }));

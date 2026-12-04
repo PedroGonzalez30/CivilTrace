@@ -4,17 +4,19 @@
  * @descripcion Ventana que pide el nombre o el código de la empresa durante el registro.
  * @autor POR_COMPLETAR
  * @fecha POR_COMPLETAR
- * @version 1.0.0
+ * @version 1.1.0
  * @historial 25/11/2026 - Emilio Manuel Esquivel - El teclado ya no tapa el código de empresa
  *   (retroalimentación del equipo, feature 006, D-37)
+ * @historial 03/12/2026 - Emilio Manuel Esquivel - El fondo empieza justo debajo del encabezado
+ *   real (feature 009)
  */
 
 // 1. Importaciones
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BotonPrincipal from '@/componentes/BotonPrincipal';
 import CampoTexto from '@/componentes/CampoTexto';
+import { useAlturaEncabezado } from '@/hooks/useAlturaEncabezado';
 import { COLORES } from '@/constantes/colores';
 import { RADIOS, SOMBRAS, TAMANOS, TIPOGRAFIA } from '@/constantes/tema';
 import { useTecladoVisible } from '@/hooks/useTecladoVisible';
@@ -42,13 +44,14 @@ export default function ModalEmpresa({
   onCambiarTexto,
   onEnviar,
 }: ModalEmpresaProps) {
-  const margenesSeguros = useSafeAreaInsets();
+  // Justo debajo del encabezado real, sin franja sin difuminar (feature 009).
+  const alturaEncabezado = useAlturaEncabezado();
   const tecladoVisible = useTecladoVisible();
 
   // D-37: con el teclado abierto la tarjeta sube para que se vea el código que se escribe
   // (el ajuste de teclado del 002 no alcanzaba esta capa).
   return (
-    <View style={[estilos.superposicion, { top: TAMANOS.encabezadoApp + margenesSeguros.top }]}>
+    <View style={[estilos.superposicion, { top: alturaEncabezado }]}>
       <KeyboardAvoidingView style={estilos.flexible} behavior="padding">
         <ScrollView
           contentContainerStyle={[
@@ -65,6 +68,7 @@ export default function ModalEmpresa({
             </View>
             <CampoTexto
               etiqueta={etiqueta}
+              esObligatorio
               textoMarcador={textoMarcador}
               valor={valor}
               error={error}

@@ -9,6 +9,7 @@
  * @version 1.0.0
  * @requerimientos CP10–CP14 del plan de pruebas, D-10 (feature 003)
  * @historial 24/11/2026 - Emilio Manuel Esquivel - Creación (feature 003)
+ *   03/12/2026 - Emilio Manuel Esquivel - Responsables desde los trabajadores de la obra (feature 009)
  */
 
 // 1. Importaciones
@@ -28,7 +29,7 @@ import PantallaRevisarAvance from '@/pantallas/supervisor/PantallaRevisarAvance'
 import PantallaActividadTrabajador from '@/pantallas/trabajador/PantallaActividadTrabajador';
 import PantallaMisActividades from '@/pantallas/trabajador/PantallaMisActividades';
 import * as actividades from '@/servicios/servicioActividades';
-import * as asistencia from '@/servicios/servicioAsistencia';
+import * as obras from '@/servicios/servicioObras';
 import type { ActividadDetalle, AvanceActividad, MiActividad } from '@/tipos/actividad';
 import { RolUsuario, type SesionAutenticacion } from '@/tipos/autenticacion';
 import { calcularTextoRestante } from '@/utilidades/diasRestantes';
@@ -287,21 +288,9 @@ describe('Utilidades', () => {
 
 describe('Pantallas del supervisor', () => {
   it('CP10-A12-APP agregar actividad valida, usa los trabajadores de la obra y guarda', async () => {
-    jest.spyOn(asistencia, 'obtenerResumenDia').mockResolvedValue({
-      fecha: '2026-10-01',
-      horario: null,
-      estadoEntrada: 'PENDIENTE',
-      estadoSalida: 'PENDIENTE',
-      trabajadores: [
-        {
-          id: 'ana',
-          nombre: 'Ana Sánchez',
-          oficio: null,
-          entrada: null,
-          salida: null,
-          tipoJornada: null,
-        },
-      ],
+    jest.spyOn(obras, 'listarTrabajadoresDeObra').mockResolvedValue({
+      asignados: [{ id: 'ana', nombre: 'Ana Sánchez', oficio: null }],
+      disponibles: [],
     });
     const crear = jest.spyOn(actividades, 'crearActividad').mockResolvedValue(ACTIVIDAD);
     const onAgregada = jest.fn();

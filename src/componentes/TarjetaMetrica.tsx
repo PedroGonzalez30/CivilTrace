@@ -5,9 +5,10 @@
  *   título, valor grande, barra dividida por colores y leyenda.
  * @autor Emilio Manuel Esquivel
  * @fecha 25/11/2026
- * @version 1.0.0
+ * @version 1.1.0
  * @requerimientos RF-64 Mostrar métricas de desempeño (SRS V4.0; D-30)
  * @historial 25/11/2026 - Emilio Manuel Esquivel - Creación (feature 005)
+ *   03/12/2026 - Emilio Manuel Esquivel - "Sin datos" ya no se sale de la tarjeta (feature 009)
  */
 
 // 1. Importaciones
@@ -44,12 +45,16 @@ export default function TarjetaMetrica({
   detalle,
 }: TarjetaMetricaProps) {
   const total = segmentos.reduce((suma, segmento) => suma + segmento.cantidad, 0);
+  // "Sin datos" (o cualquier texto sin número) va más chico para que quepa junto al título.
+  const esTexto = !/\d/.test(valor);
 
   return (
     <View style={estilos.tarjeta} accessibilityLabel={`${titulo}: ${valor}`}>
       <View style={estilos.fila}>
         <Text style={estilos.titulo}>{titulo}</Text>
-        <Text style={[estilos.valor, { color: colorValor }]}>{valor}</Text>
+        <Text style={[estilos.valor, esTexto && estilos.valorTexto, { color: colorValor }]}>
+          {valor}
+        </Text>
       </View>
       <View style={estilos.barra}>
         {total === 0 ? (
@@ -99,13 +104,21 @@ const estilos = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 12,
   },
+  // El título se encoge y parte en renglones; el valor nunca se sale de la tarjeta.
   titulo: {
     ...TIPOGRAFIA.titulo4,
     color: COLORES.texto,
+    flex: 1,
   },
   valor: {
     ...TIPOGRAFIA.titulo2,
+    flexShrink: 0,
+    textAlign: 'right',
+  },
+  valorTexto: {
+    ...TIPOGRAFIA.etiqueta,
   },
   barra: {
     flexDirection: 'row',

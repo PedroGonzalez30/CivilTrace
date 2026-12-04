@@ -4,7 +4,9 @@
  * @descripcion Menú desplegable del dueño con acceso a los datos de la empresa y al código de obra.
  * @autor POR_COMPLETAR
  * @fecha POR_COMPLETAR
- * @version 1.0.0
+ * @version 1.1.0
+ * @historial 03/12/2026 - Emilio Manuel Esquivel - El difuminado cubre también la barra de
+ *   navegación de Android (feature 009)
  */
 
 // 1. Importaciones
@@ -52,6 +54,8 @@ export default function MenuDueno({
       visible={esVisible}
       transparent
       statusBarTranslucent
+      // Con Android de borde a borde, sin esto el difuminado no llega hasta abajo (feature 009).
+      navigationBarTranslucent
       animationType="none"
       onRequestClose={onCerrar}
     >

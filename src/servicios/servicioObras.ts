@@ -1,11 +1,12 @@
 /**
  * @archivo servicioObras.ts
  * @proyecto Civil Trace
- * @descripcion Consulta y crea obras en la API.
+ * @descripcion Consulta, crea y edita obras en la API.
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 16/11/2026
- * @version 1.0.0
+ * @version 1.1.0
  * @requerimientos RF-44 Mostrar obras
+ * @historial 03/12/2026 - Emilio Manuel Esquivel - Editar obra (feature 009)
  */
 
 // 1. Importaciones
@@ -63,6 +64,8 @@ function aObra(valor: unknown): Obra {
     fechaFinal: fin,
     supervisor: textoOSinDato(valor.supervisor),
     cliente: textoOSinDato(valor.cliente),
+    supervisorId: typeof valor.supervisorId === 'string' ? valor.supervisorId : '',
+    correoCliente: typeof valor.correoCliente === 'string' ? valor.correoCliente : '',
   };
 }
 
@@ -80,6 +83,48 @@ export async function obtenerObras(tokenAcceso: string): Promise<Obra[]> {
     throw new ErrorApi(MENSAJE_RESPUESTA_INVALIDA, null);
   }
   return respuesta.obras.map(aObra);
+}
+
+function aResultadoEnlace(valor: unknown): ResultadoEnlacePortal | null {
+  return ['ENVIADO', 'FALLIDO', 'SIN_CORREO'].includes(String(valor))
+    ? (valor as ResultadoEnlacePortal)
+    : null;
+}
+
+/**
+ * Edita los datos de una obra (feature 009, solo el dueño). Si cambió el correo del cliente, la API
+ * le manda el enlace del portal al correo nuevo.
+ *
+ * @throws ErrorApi con el mensaje de la API si los datos no son válidos.
+ */
+export async function editarObra(
+  tokenAcceso: string,
+  idObra: string,
+  datos: DatosNuevaObra,
+): Promise<ObraCreada> {
+  const fechaInicio = convertirFechaLocalAIso(datos.fechaInicio);
+  const fechaFinal = convertirFechaLocalAIso(datos.fechaFin);
+  if (!fechaInicio || !fechaFinal) {
+    throw new ErrorApi(MENSAJE_FECHA_INVALIDA, null);
+  }
+  const respuesta = await llamarApi(`/obras/${encodeURIComponent(idObra)}`, {
+    metodo: 'PATCH',
+    tokenAcceso,
+    cuerpo: {
+      nombre: datos.nombre.trim(),
+      descripcion: datos.descripcion.trim(),
+      cliente: datos.cliente.trim(),
+      correoCliente: datos.correoCliente.trim(),
+      direccion: datos.direccion.trim(),
+      fechaInicio,
+      fechaFinal,
+      supervisorId: datos.supervisorId,
+    },
+  });
+  if (!esObjeto(respuesta)) {
+    throw new ErrorApi(MENSAJE_RESPUESTA_INVALIDA, null);
+  }
+  return { obra: aObra(respuesta.obra), enlacePortal: aResultadoEnlace(respuesta.enlacePortal) };
 }
 
 export interface ObraCreada {
@@ -122,10 +167,7 @@ export async function crearObra(tokenAcceso: string, datos: DatosNuevaObra): Pro
   if (!esObjeto(respuesta)) {
     throw new ErrorApi(MENSAJE_RESPUESTA_INVALIDA, null);
   }
-  const enlacePortal = ['ENVIADO', 'FALLIDO', 'SIN_CORREO'].includes(String(respuesta.enlacePortal))
-    ? (respuesta.enlacePortal as ResultadoEnlacePortal)
-    : null;
-  return { obra: aObra(respuesta.obra), enlacePortal };
+  return { obra: aObra(respuesta.obra), enlacePortal: aResultadoEnlace(respuesta.enlacePortal) };
 }
 
 // Feature 006 (RF-68 Asignar trabajadores a una obra, SRS v5.0).
