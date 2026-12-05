@@ -183,3 +183,28 @@ export const TEXTOS_DATOS_EMPRESA = {
   errorGaleria: 'No se pudo abrir la galería',
   reintentar: 'Reintentar',
 };
+
+// Recuperar contraseña (feature 010, D-42).
+export const TEXTOS_RECUPERAR_CONTRASENA = {
+  volver: 'Volver a iniciar sesión',
+  titulo: 'Recuperar contraseña',
+  subtituloCorreo: 'Escribe el correo de tu cuenta y te enviaremos un código.',
+  subtituloCodigo: 'Escribe el código que te llegó al correo y tu nueva contraseña.',
+  etiquetaCorreo: 'Correo electrónico',
+  etiquetaCodigo: 'Código',
+  marcadorCodigo: '123456',
+  etiquetaNueva: 'Nueva contraseña',
+  etiquetaConfirmacion: 'Confirmar contraseña',
+  marcadorContrasena: '••••••••••••',
+  enviarCodigo: 'Enviar código',
+  cambiar: 'Cambiar contraseña',
+  reenviar: 'Reenviar código',
+  otroCorreo: 'Usar otro correo',
+  exitoTitulo: 'Contraseña actualizada',
+  exitoDescripcion: 'Ya puedes iniciar sesión con tu nueva contraseña.',
+  etiquetaAceptar: 'Iniciar sesión',
+};
+
+/** Aviso tras pedir el código; el correo se muestra tal como lo escribió el usuario. */
+export const avisoCodigoEnviado = (correo: string) =>
+  `Si ${correo} tiene una cuenta, te llegará un código en unos minutos. Revisa también la carpeta de spam.`;

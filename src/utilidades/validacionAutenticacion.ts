@@ -287,3 +287,54 @@ export function validarDatosEmpresa(
 
   return errores;
 }
+
+// Recuperar contraseña (feature 010, D-42).
+export type CampoSolicitudRecuperacion = 'correo';
+export const CAMPOS_SOLICITUD_RECUPERACION: readonly CampoSolicitudRecuperacion[] = ['correo'];
+
+/**
+ * Valida el correo al que se manda el código para restablecer la contraseña.
+ *
+ * @param valores - Valores actuales de los campos.
+ * @returns Mensaje de error por campo; un campo sin error queda en undefined.
+ */
+export function validarSolicitudRecuperacion(
+  valores: Record<CampoSolicitudRecuperacion, string>,
+): Partial<Record<CampoSolicitudRecuperacion, string>> {
+  return { correo: validarCorreo(valores.correo) };
+}
+
+export type CampoRestablecerContrasena = 'codigo' | 'contrasenaNueva' | 'confirmacion';
+export const CAMPOS_RESTABLECER_CONTRASENA: readonly CampoRestablecerContrasena[] = [
+  'codigo',
+  'contrasenaNueva',
+  'confirmacion',
+];
+const DIGITOS_CODIGO_RECUPERACION = 6;
+
+/**
+ * Valida el código recibido por correo y la contraseña nueva con su confirmación.
+ *
+ * @param valores - Valores actuales de los campos.
+ * @returns Mensaje de error por campo; un campo sin error queda en undefined.
+ */
+export function validarRestablecerContrasena(
+  valores: Record<CampoRestablecerContrasena, string>,
+): Partial<Record<CampoRestablecerContrasena, string>> {
+  const errores: Partial<Record<CampoRestablecerContrasena, string>> = {};
+  const codigo = valores.codigo.trim();
+
+  if (!codigo) {
+    errores.codigo = 'El código es requerido';
+  } else if (codigo.length !== DIGITOS_CODIGO_RECUPERACION || !/^[0-9]+$/.test(codigo)) {
+    errores.codigo = `El código tiene ${DIGITOS_CODIGO_RECUPERACION} dígitos`;
+  }
+  errores.contrasenaNueva = validarContrasenaRegistro(valores.contrasenaNueva);
+  if (!valores.confirmacion) {
+    errores.confirmacion = 'Confirma tu nueva contraseña';
+  } else if (valores.confirmacion !== valores.contrasenaNueva) {
+    errores.confirmacion = 'Las contraseñas no coinciden';
+  }
+
+  return errores;
+}
