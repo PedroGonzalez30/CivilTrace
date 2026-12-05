@@ -4,7 +4,9 @@
  * @descripcion Inicio de sesión, registro, refresco y cierre de sesión contra la API real.
  * @autor Pedro Ivan Gonzalez Valdez
  * @fecha 16/11/2026
- * @version 1.0.0
+ * @version 1.1.0
+ * @historial 04/12/2026 - Emilio Manuel Esquivel - Recuperar la contraseña olvidada (feature 010,
+ *   D-42)
  */
 
 // 1. Importaciones
@@ -166,5 +168,35 @@ export async function cambiarContrasena(
     metodo: 'POST',
     tokenAcceso,
     cuerpo: { contrasenaActual, contrasenaNueva, tokenRefresco },
+  });
+}
+
+/**
+ * Pide que se mande al correo un código para restablecer la contraseña. La API responde igual
+ * aunque el correo no tenga cuenta.
+ *
+ * @param correo - Correo de la cuenta.
+ * @throws ErrorApi si no hay conexión, se pidieron demasiados o el correo no se pudo enviar.
+ */
+export async function solicitarRecuperacion(correo: string): Promise<void> {
+  await llamarApi('/auth/recuperar-contrasena', { metodo: 'POST', cuerpo: { correo } });
+}
+
+/**
+ * Pone una contraseña nueva con el código que llegó al correo. Cierra todas las sesiones.
+ *
+ * @param correo - Correo de la cuenta.
+ * @param codigo - Código de 6 dígitos.
+ * @param contrasenaNueva - Contraseña nueva.
+ * @throws ErrorApi si el código es incorrecto, venció o no hay conexión.
+ */
+export async function restablecerContrasena(
+  correo: string,
+  codigo: string,
+  contrasenaNueva: string,
+): Promise<void> {
+  await llamarApi('/auth/restablecer-contrasena', {
+    metodo: 'POST',
+    cuerpo: { correo, codigo, contrasenaNueva },
   });
 }
