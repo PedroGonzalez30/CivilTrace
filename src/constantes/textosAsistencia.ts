@@ -84,7 +84,7 @@ export const MENSAJES_ASISTENCIA = {
   sinConexionHorario: 'Necesitas conexión para guardar el horario.',
   sinConexionCalendario: 'Necesitas conexión para ver el calendario.',
   estadosDesactualizados: 'Sin conexión: los estados pueden no estar actualizados.',
-  sinObraAsignada: 'Todavía no tienes una obra asignada.',
+  sinObraAsignada: 'No tienes obras vigentes asignadas.',
   observacionObligatoria: 'La observación es obligatoria',
   salidaAntesEntrada: 'La hora de salida debe ser posterior a la de entrada',
   sinDiasLaborales: 'Elige al menos un día laboral',

@@ -11,12 +11,15 @@
  * @historial 24/11/2026 - Emilio Manuel Esquivel - Creación (feature 003)
  *   25/11/2026 - Emilio Manuel Esquivel - Ubicación automática de la foto: GPS del teléfono al
  *   tomarla, EXIF de la galería y, sin señal, referencia escrita obligatoria (feature 007)
+ *   10/12/2026 - Emilio Manuel Esquivel - "Cambiar foto" en su propia línea, sin salirse de la
+ *   tarjeta, y con opción de cámara o galería (feature 011, D-43)
  */
 
 // 1. Importaciones
 import * as SelectorImagenes from 'expo-image-picker';
 import { useState } from 'react';
 import {
+  Alert,
   Image,
   KeyboardAvoidingView,
   Pressable,
@@ -134,6 +137,14 @@ export default function PantallaSubirEvidencia({
     );
   };
 
+  const cambiarFoto = () => {
+    Alert.alert('Cambiar foto', '¿De dónde quieres la foto?', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Galería', onPress: () => void elegirDeGaleria() },
+      { text: 'Tomar foto', onPress: () => void tomarFoto() },
+    ]);
+  };
+
   const manejarSubir = async () => {
     if (!foto) {
       setError(MENSAJE_SIN_FOTO);
@@ -194,7 +205,7 @@ export default function PantallaSubirEvidencia({
                   style={estilos.foto}
                   accessibilityLabel="Foto de la evidencia"
                 />
-                <View style={estilos.filaUbicacion}>
+                <View style={estilos.bloqueUbicacion}>
                   {foto.ubicacion === undefined ? (
                     <Text style={estilos.ayuda}>Leyendo la ubicación…</Text>
                   ) : foto.ubicacion ? (
@@ -204,7 +215,12 @@ export default function PantallaSubirEvidencia({
                   ) : (
                     <Text style={estilos.sinGps}>{TEXTO_SIN_GPS}</Text>
                   )}
-                  <Pressable onPress={() => void elegirDeGaleria()}>
+                  <Pressable
+                    style={estilos.cambiarFoto}
+                    onPress={cambiarFoto}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                  >
                     <Text style={estilos.enlace}>Cambiar foto</Text>
                   </Pressable>
                 </View>
@@ -330,12 +346,9 @@ const estilos = StyleSheet.create({
   antetitulo: { ...TIPOGRAFIA.leyenda, color: COLORES.textoSutil },
   titulo: { ...TIPOGRAFIA.titulo3, color: COLORES.texto },
   foto: { width: '100%', height: ALTO_FOTO, borderRadius: RADIOS.accion },
-  filaUbicacion: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
+  // En columna: en la misma fila, las coordenadas sacaban "Cambiar foto" de la tarjeta.
+  bloqueUbicacion: { gap: 8 },
+  cambiarFoto: { alignSelf: 'flex-start' },
   sinGps: { ...TIPOGRAFIA.etiqueta, color: COLORES.error },
   campo: {
     padding: 12,

@@ -14,7 +14,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as SelectorImagenes from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { Linking } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import TextoUbicacion from '@/componentes/TextoUbicacion';
@@ -167,6 +167,27 @@ describe('Ubicación de la evidencia en la app (feature 007)', () => {
     expect(SelectorImagenes.launchImageLibraryAsync).toHaveBeenCalledWith(
       expect.objectContaining({ exif: true }),
     );
+  });
+
+  it('CP12-A20-APP "Cambiar foto" deja elegir entre la cámara y la galería', async () => {
+    const galeria = jest
+      .mocked(SelectorImagenes.launchImageLibraryAsync)
+      .mockResolvedValue({ canceled: false, assets: [FOTO] } as never);
+    const camara = jest
+      .mocked(SelectorImagenes.launchCameraAsync)
+      .mockResolvedValue({ canceled: true, assets: null } as never);
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    await render(pantalla());
+    await fireEvent.press(screen.getByText('Galería'));
+
+    await fireEvent.press(await screen.findByText('Cambiar foto'));
+
+    expect(galeria).toHaveBeenCalledTimes(1);
+    const opciones = alerta.mock.calls[0]![2]!;
+    opciones.find((opcion) => opcion.text === 'Tomar foto')!.onPress!();
+    await waitFor(() => expect(camara).toHaveBeenCalledTimes(1));
+    opciones.find((opcion) => opcion.text === 'Galería')!.onPress!();
+    await waitFor(() => expect(galeria).toHaveBeenCalledTimes(2));
   });
 
   it('CP12-A18-APP sin GPS manda la referencia escrita codificada a la API', async () => {
