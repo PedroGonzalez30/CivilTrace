@@ -143,7 +143,26 @@ describe('Mi asistencia', () => {
 
     await renderizar();
 
-    expect(await screen.findByText('Todavía no tienes una obra asignada.')).toBeTruthy();
+    expect(await screen.findByText('No tienes obras vigentes asignadas.')).toBeTruthy();
     expect(screen.getByTestId('qr')).toBeTruthy();
+  });
+
+  it('CP21-A35-APP con varias obras el QR sale antes y se respeta el orden de la API', async () => {
+    asistencia.obtenerMiCredencial.mockResolvedValue({ codigoQr: 'ct1.token-ana', creadaEn: '' });
+    asistencia.obtenerMiDia.mockResolvedValue({
+      ...MI_DIA,
+      obras: [
+        { ...MI_DIA.obras[0]!, obraId: 'nueva', obraNombre: 'Zona nueva' },
+        { ...MI_DIA.obras[0]!, obraId: 'antigua', obraNombre: 'Antigua' },
+      ],
+    });
+
+    await renderizar();
+
+    await screen.findByText('Zona nueva');
+    const textos = screen
+      .getAllByText(/^(ct1\.token-ana|Zona nueva|Antigua)$/)
+      .map((nodo) => nodo.props.children);
+    expect(textos).toEqual(['ct1.token-ana', 'Zona nueva', 'Antigua']);
   });
 });

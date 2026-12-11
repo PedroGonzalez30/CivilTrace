@@ -10,6 +10,7 @@
  * @requerimientos RF-19 Registrar asistencia propia, D-17, D-18, RNF-07 Captura sin conexión
  * @historial 23/11/2026 - Emilio Manuel Esquivel - Creación (feature 001)
  * @historial 25/11/2026 - Emilio Manuel Esquivel - Margen alrededor del QR (feature 006)
+ * @historial 10/12/2026 - Emilio Manuel Esquivel - QR antes de las obras (feature 011, D-43)
  */
 
 // 1. Importaciones
@@ -80,6 +81,14 @@ export default function PantallaMiAsistencia({
         {error ? <Text style={estilos.error}>{error}</Text> : null}
         {sinObra ? <Text style={estilos.aviso}>{MENSAJES_ASISTENCIA.sinObraAsignada}</Text> : null}
 
+        <View style={estilos.tarjetaQr}>
+          {codigoQr ? (
+            <QRCode value={codigoQr} size={TAMANO_QR} quietZone={MARGEN_QR} />
+          ) : (
+            <View style={estilos.qrVacio} />
+          )}
+        </View>
+
         {obras.map((obra) => (
           <View key={obra.obraId} style={estilos.bloqueObra}>
             {obras.length > 1 ? <Text style={estilos.nombreObra}>{obra.obraNombre}</Text> : null}
@@ -92,14 +101,6 @@ export default function PantallaMiAsistencia({
             />
           </View>
         ))}
-
-        <View style={estilos.tarjetaQr}>
-          {codigoQr ? (
-            <QRCode value={codigoQr} size={TAMANO_QR} quietZone={MARGEN_QR} />
-          ) : (
-            <View style={estilos.qrVacio} />
-          )}
-        </View>
 
         <View style={estilos.tarjetaPersona}>
           <View style={estilos.avatar}>
